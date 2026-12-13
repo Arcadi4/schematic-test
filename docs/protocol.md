@@ -77,6 +77,10 @@ Exact form for the shipped `t0001-unicode.front` view. The case defines `render.
 
 `view_from = "south"` on a camera-less view asks for an upright, face-on image from +Z toward -Z. The consumer chooses its own framing, projection, and size unless the case constrains them. A consumer that does not recognize a settings key should report `unsupported` for that request. Requests contain no expectations, goldens, or evaluator instructions.
 
+For other cardinal directions, use the same convention: the named side is the eye position relative to the scene, not the direction of the gaze. For `north`, `east`, and `west`, offset the eye along -Z, +X, and -X respectively. Target the scene centre with +Y up and fit the full bounds at the output aspect ratio. Report `unsupported` for an unrecognized direction.
+
+For example, centre the Unicode wall at `[3.5, 3.5, 0.5]`. For an orthographic square view, try eye `[3.5, 3.5, 12]`, that centre as target, up `[0, 1, 0]`, and height 9 blocks. A 2048 × 2048 image leaves room to inspect the text at native resolution. These are suggestions, not requirements. Record the actual `camera`, `viewport`, `resource_pack` and `asset_version` in result `diagnostics` when available.
+
 ## `results.json`
 
 The consumer writes one result per request. Exact successful result for the request above:
