@@ -25,7 +25,7 @@ mod review;
 ///
 /// Files
 /// -----
-///   t/*.toml        Required: id, name, fixture, [expect]. Optional: tags,
+///   t/*.toml        Required: id, name, fixture, [expect]. Optional: attachments, tags,
 ///                   requires, [render], [[views]], [source]; source.sha256
 ///                   pins the fixture. Unknown fields are rejected; keys inside
 ///                   [render.settings] and [source] are freeform.

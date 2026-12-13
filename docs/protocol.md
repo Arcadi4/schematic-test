@@ -11,6 +11,7 @@ This crate defines a file-based contract. It does not ship a renderer and does n
 | `plan.json` | `prepare` | Reviewers and `collect` | Human-facing cases, expectations and pinned fixture hashes; not a renderer input. |
 | `requests.json` | `prepare` | Renderer consumer and `collect` | The only renderer input: one self-contained request per view. |
 | `fixtures/unicode.litematic` | `prepare` copies from the suite | Renderer consumer and `collect` | Real Litematica schematic bytes, pinned by `source.sha256`. |
+| `attachments/*`, `generators/*` (optional) | `prepare` copies selected files | Reviewer | Case reference files, such as a text layout. |
 | `goldens/*.png` (optional) | `prepare` copies from the suite | Reviewer and `collect` | Minecraft reference capture; metadata only in plan and manifest; not a renderer input. |
 | `images/*.png` | Renderer consumer | `collect` and reviewer | Rendered PNG at the path assigned by its request. |
 | `results.json` | Renderer consumer, or `collect` for native submissions | `collect` | Statuses, image paths and diagnostics for each request. |
@@ -35,6 +36,8 @@ Every path in the JSON files is relative to the run directory. Use portable norm
 `plan.json`, source metadata and golden metadata are not renderer inputs. The consumer reads only `requests.json`.
 
 A case in `t/*.toml` requires `id`, `name`, `fixture`, and `[expect]`. The expectation requires `intent`, `scene`, and `expected`; `failure_indicators` and `allowed_variation` default to empty. Optional case fields are `tags`, `requires`, `[render]`, `[[views]]`, and `[source]`. Case IDs and view names must match `[a-zA-Z0-9_-]+` and be unique case-insensitively. `fixture` must be a normal relative path under `fixtures/`; a golden image must be a normal `.png` path under `goldens/` with a nonblank `minecraft_version` and `description`. `source.sha256`, when present, pins the fixture bytes. Unknown fields are rejected, except free-form keys inside `[render.settings]` and `[source]`.
+
+Use a top-level `attachments = ["attachments/reference.txt"]` to include reviewer inputs. Each path must name a regular file under `attachments/` or `generators/` without symlinks. Preparation copies shared files once at their original relative paths. Reopening checks their presence, not their contents. Only the plan and manifest list them. Renderers do not need to interpret these files.
 
 `--filter GLOB` matches case ids, names, and tags. An invalid glob or a filter that selects no cases fails before a run is created. Cases are sorted by id, and one request is generated per view in order. A case with no views gets one view named `default`; the request id is `case.view`.
 
