@@ -172,6 +172,10 @@ fn cli() -> Result<ExitCode> {
             );
             println!("  plan:     {}", output.join("plan.json").display());
             println!("  requests: {}", output.join("requests.json").display());
+            println!(
+                "Render each request, write results.json, then run schematic-test collect {}",
+                output.display()
+            );
             Ok(ExitCode::SUCCESS)
         }
         Command::Collect { dir } => {
