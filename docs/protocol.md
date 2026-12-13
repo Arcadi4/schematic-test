@@ -25,6 +25,7 @@ Commands:
 ```text
 schematic-test prepare SUITE --output RUN [--filter GLOB]
 schematic-test collect RUN
+schematic-test review RUN [--check | --id CASE.VIEW --status STATUS [--note TEXT]]
 ```
 
 `prepare` creates `RUN`. The consumer reads `RUN/requests.json`, writes each assigned PNG under `RUN/images/`, and writes `RUN/results.json`. `collect` reads those files and writes `manifest.json` and `review.json`.
@@ -119,9 +120,11 @@ Statuses are `success`, `error`, `timeout`, `crash`, and `unsupported`. Use `uns
 
 Each review entry has `id` and `status`. Reviewers change `status` to `pass`, `fail`, or `inconclusive`, and may add notes. `collect` does not read `review.json` and makes no fidelity assertion. Goldens are never compared automatically.
 
+`review RUN` lists the decisions. Use `--id CASE.VIEW --status pending|pass|fail|inconclusive` to update one. `--note TEXT` replaces its `notes` field. Omit it to retain the existing note. The command checks the review IDs against successful manifest results and replaces only `review.json` atomically. `review RUN --check` exits 0 only for a nonempty queue of all passes. It does not check execution failures. Use the `collect` exit code separately.
+
 Invalid CLI syntax exits 2. `prepare` and `collect` exit 0 on success and 1 on runtime errors. `collect` exits 0 when all results are `success` or `unsupported`, and 1 when any result is `error`, `timeout`, or `crash` or when collection itself fails. It prints success, failed, and unsupported counts.
 
-Nothing is overwritten: `prepare` refuses an existing output directory; JSON files are created with create-new semantics; `collect` refuses to run if `manifest.json` or `review.json` exists; `submit_png` refuses to replace an existing image. When `results.json` already exists, native submissions are disabled and the external file is read as-is.
+Preparation and collection never overwrite files. `prepare` refuses an existing output directory. `collect` refuses to run if `manifest.json` or `review.json` exists. `submit_png` refuses to replace an existing image. When `results.json` already exists, native submissions are disabled and the external file is read as-is.
 
 ## Optional Minecraft golden
 
