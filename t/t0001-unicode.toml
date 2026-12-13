@@ -1,0 +1,68 @@
+id = "t0001-unicode"
+name = "Unicode glyph fidelity with ASCII baseline"
+fixture = "fixtures/unicode.litematic"
+tags = ["unicode", "glyphs", "text", "exported"]
+
+[render.settings]
+view_from = "south"
+
+[[views]]
+name = "front"
+
+[expect]
+intent = "Black-box check of Unicode glyph fidelity using printable ASCII as a baseline: the various scripts, symbols and supplementary characters should render legibly and in the right place, upright and unmirrored, with readable RTL order and attached combining marks where the game and resource pack support them."
+scene = '''
+One free-standing backing wall of solid blocks, 8 wide by 8 tall, one block thick at z=0, bottom-left block at the origin (0,0,0). On its south face 64 oak wall signs are mounted at z=1, one per backing block, all facing south (+Z). Column c runs west-to-east along +X (c=0 leftmost, c=7 rightmost); row r runs top-to-bottom along -Y (r=0 top at y=7, r=7 bottom at y=0). Sign(c,r) center is block (x=c, y=7-r, z=1). Every sign holds four literal UTF-8 lines with no Minecraft formatting codes, taken verbatim from generators/unicode.txt in reading order: left to right across a row, then on to the next row down; lines 4n+1..4n+4 are sign n's four lines, with n = 8*r + c. The front view looks along -Z from the south, upright with +Y up, showing the full 8x8 wall at a readable resolution. Any projection or camera placement is fine as long as all 64 sign faces and their four lines are visible; no specific eye position, field of view, or pixel size is required.
+'''
+expected = [
+'''
+Reading order: generators/unicode.txt lines 4n+1..4n+4 are sign n's four lines, n = 8*r + c, row by row left to right. The scene above fixes the 8x8 grid; check the named samples at each cell against the full literal text in that file.
+''',
+'''
+Row 0 (top, y=7), ASCII punctuation: r0c0 starts ! " # $ and r0c1 ends { | } ~; together they cover all 32 punctuation marks. r0c2 shows spaces in a b c d / e f g h; r0c3 prefixes #, @, $, %; r0c4 comparisons 1 < 2 and a = b; r0c5 brackets [box] and {set}; r0c6 quotes "double", 'single', `tick`, ~tilde; r0c7 a short punctuation mix.
+''',
+'''
+Row 1 (y=6), ASCII letters and digits: r1c0 has 0 1 2 3 / 4 5 6 7 / 8 9 10; r1c1 numbers 2024, 3.14159, 1,000,000; r1c2 A B C D E through K L M and r1c3 N O P Q R through X Y Z; r1c4 a b c d e through k l m and r1c5 n o p q r through x y z; r1c6 and r1c7 short mixed-case sentences.
+''',
+'''
+Row 2 (y=5), Latin extended and marks: r2c0 café, r2c1 Español / niño, r2c2 Łódź, r2c3 Æsir and Ā ā Ē ē; r2c4 is the combining sign, where each glyph is a base letter plus a separate mark: e + U+0301, a + U+0300, o + U+0302, n + U+0303, u + U+0308, c + U+0327, a + U+030A, s + U+030C, e + U+0304; r2c5 Grüße, r2c6 ș ț ű ő, r2c7 IPA letters ʃ, ŋ, θ.
+''',
+'''
+Row 3 (y=4), Greek and Cyrillic: r3c0-r3c1 Greek letters α β γ δ through Ω Δ Θ Λ; r3c2 Γειά σου / Κόσμε; r3c3-r3c4 Cyrillic А Б В Г through Ш Щ Ы Ь; r3c5 Привет / мир / Москва; r3c6 Armenian Ա Բ Գ Դ and Հայաստան; r3c7 Georgian ა ბ გ დ and საქართველო.
+''',
+'''
+Row 4 (y=3), RTL and Indic: r4c0 Hebrew letters א ב ג ד, r4c1 Hebrew words שלום / עולם; r4c2 Arabic letters ا ب ت ث, r4c3 Arabic words مرحبا / العربية; r4c4 Devanagari नमस्ते / हिन्दी; r4c5 Bengali নমস্কার / বাংলা; r4c6 Tamil வணக்கம் / தமிழ்; r4c7 Gujarati and Punjabi. Right-to-left order matters in r4c0-c3; complex Indic shaping may be limited by the pack.
+''',
+'''
+Row 5 (y=2), Asian scripts: r5c0 Thai สวัสดี / ภาษาไทย; r5c1 simplified Chinese 你好 / 世界; r5c2 traditional Chinese 您好 / 繁體; r5c3 Japanese kana こんにちは / カタカナ; r5c4 Japanese kanji 日本語 / 東京; r5c5 Korean 안녕하세요 / 한국어; r5c6 Hangul 가나다라; r5c7 Vietnamese Xin chào, Khmer ខ្មែរ and Lao ລາວ.
+''',
+'''
+Row 6 (y=1), other scripts and symbols: r6c0 Amharic ሰላም / ኢትዮጵያ; r6c1 Swahili Habari / Karibu; r6c2 Tibetan བཀྲ་ཤིས and Burmese မင်္ဂလာပါ; r6c3 math symbols ∑ ∫ √ ∞ / π ≈ τ / ≤ ≥ ≠ ≡; r6c4 x² + y² and √(-1) = i; r6c5 box drawing ┌───┐ / │ A │ / └───┘; r6c6 ╔═╗ ╚═╝ and ├─┼─┤; r6c7 $ € £ ¥ / ₹ ₩ ₽ ₺ / © ® ™.
+''',
+'''
+Row 7 (bottom, y=0), supplementary and misc: r7c0 math alphanumerics 𝐀 𝐁 𝐂 and 𝟎 𝟏 𝟐; r7c1 Deseret 𐐀 𐐁 𐐂; r7c2 Old Italic 𐌀, Ugaritic 𐎀, Old Persian 𐏀; r7c3 CJK Extension A 㐀 and Extension B 𠀀; r7c4 card suits ♠ ♣ ♥ ♦ and chess ♚ ♛; r7c5 arrows ← → ↑ ↓ and ⇒ ⇐ ⇔; r7c6 ΑБאबक / 한字你好 / Γ∆∂∞; r7c7 Café 你好 / Привет مرحبا / नमस्ते 한국 / שלום World. Supplementary samples are optional: if the game or pack cannot display them, mark the sign inconclusive rather than a failure.
+''',
+]
+failure_indicators = [
+"Sign text blank or missing on signs whose script is otherwise supported by the game and pack.",
+"Signs facing away from the camera, or text mirrored, so faces are not upright and readable from +Z.",
+"Columns or rows reordered relative to the stated reading order (left to right +X, then top to bottom -Y).",
+"RTL Hebrew (row 4, c0-c1) or Arabic (row 4, c2-c3) written left-to-right or reversed when that script is supported.",
+"Combining marks in row 2 c4 visibly detached from their base letters when the font supports those marks.",
+"Core ASCII or common-script lines clipped at the 90px sign width, wrapped, or overflowing their sign face.",
+"Fewer than 64 sign faces visible, or a wall dimension other than 8 by 8.",
+]
+allowed_variation = [
+"If the game or resource pack does not support a script or glyph, mark that sign inconclusive rather than a failure; this applies especially to supplementary-plane samples (row 7 c0-c3), combining marks (row 2 c4), and complex Indic shaping (row 4 c4-c7).",
+"Minor glyph-shape or font differences for characters outside the default Minecraft font, provided supported characters remain legible and in the right place.",
+"Backing-wall block type/color and background may differ; only sign-face text and arrangement are under test.",
+"Slight camera framing or margins, as long as all 64 upright sign faces and their four lines are visible.",
+]
+
+[source]
+producer = "Litematica"
+producer_version = "0.14.7"
+minecraft = "1.19.4"
+malilib = "0.15.4"
+layout = "generators/unicode.txt"
+sha256 = "dee086f37899f200743763b773662acf8bc761676f10c8a897169901fe13d376"
