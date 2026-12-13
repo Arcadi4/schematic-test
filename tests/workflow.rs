@@ -48,6 +48,9 @@ fn suite_of(cases: &[&TestCase]) -> (tempfile::TempDir, PathBuf) {
     let dir = tempfile::tempdir().unwrap();
     fs::create_dir_all(dir.path().join("t")).unwrap();
     let source = root().join(FIXTURE);
+    fs::create_dir(dir.path().join("generators")).unwrap();
+    let layout = "generators/unicode.txt";
+    fs::copy(root().join(layout), dir.path().join(layout)).unwrap();
     for case in cases {
         let copied = dir.path().join(FIXTURE);
         fs::create_dir_all(copied.parent().unwrap()).unwrap();
