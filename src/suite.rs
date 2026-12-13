@@ -62,6 +62,9 @@ impl Suite {
             }
 
             check_contained(&root, &case.fixture, "fixture")?;
+            for path in &case.attachments {
+                check_attachment(&root, path)?;
+            }
             for view in &case.views {
                 if let Some(golden) = &view.golden {
                     check_contained(&root, &golden.image, "golden image")?;
@@ -135,6 +138,14 @@ pub(crate) fn validate_case(case: &TestCase) -> Result<()> {
     }
 
     validate_relative(&case.fixture, "fixtures", "fixture")?;
+    for path in &case.attachments {
+        let prefix = if path.starts_with("generators") {
+            "generators"
+        } else {
+            "attachments"
+        };
+        validate_relative(path, prefix, "attachment")?;
+    }
     if case.expect.intent.trim().is_empty()
         || case.expect.scene.trim().is_empty()
         || case
@@ -275,6 +286,22 @@ pub(crate) fn sha256(path: &Path) -> Result<String> {
         write!(&mut encoded, "{byte:02x}").expect("writing to String cannot fail");
     }
     Ok(encoded)
+}
+
+pub(crate) fn check_attachment(root: &Path, relative: &Path) -> Result<()> {
+    let mut path = root.to_path_buf();
+    for part in relative.components() {
+        path.push(part);
+        let meta = fs::symlink_metadata(&path)
+            .with_context(|| format!("cannot inspect attachment {}", path.display()))?;
+        if meta.is_symlink() {
+            bail!("symlink in attachment path: {}", path.display());
+        }
+    }
+    if !path.is_file() {
+        bail!("attachment is not a regular file: {}", path.display());
+    }
+    Ok(())
 }
 
 fn check_contained(root: &Path, relative: &Path, what: &str) -> Result<()> {

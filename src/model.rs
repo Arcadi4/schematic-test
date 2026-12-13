@@ -50,6 +50,9 @@ pub struct TestCase {
     pub name: String,
     /// Suite-relative path to the schematic, under `fixtures/`.
     pub fixture: PathBuf,
+    /// Reviewer-only files under `attachments/` or `generators/`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attachments: Vec<PathBuf>,
     /// Free-form labels; the CLI filter matches ids, names and tags.
     #[serde(default)]
     pub tags: Vec<String>,

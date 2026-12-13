@@ -6,7 +6,7 @@ use crate::collect::validate_golden;
 use crate::model::{
     Plan, RenderRequest, RenderResult, Requests, ResultSet, Status, TestCase, VERSION,
 };
-use crate::suite::{Suite, build_requests, sha256};
+use crate::suite::{Suite, build_requests, check_attachment, sha256};
 use anyhow::{Context, Result, anyhow, bail};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -171,6 +171,12 @@ impl Suite {
                 let src = source_file(&suite_root, &case.fixture)?;
                 copy_new(&src, &rel_path(root, &case.fixture)?)?;
             }
+            for path in &case.attachments {
+                if copied.insert(path.clone()) {
+                    check_attachment(&suite_root, path)?;
+                    copy_new(&suite_root.join(path), &root.join(path))?;
+                }
+            }
             for view in &case.views {
                 let Some(golden) = view.golden.as_ref() else {
                     continue;
@@ -277,6 +283,9 @@ impl Run {
                 bail!("fixture escapes run root: {}", case.fixture.display());
             }
             verify_pin(case, &sha256(&real)?)?;
+            for path in &case.attachments {
+                check_attachment(&root, path)?;
+            }
             for view in &case.views {
                 let Some(golden) = view.golden.as_ref() else {
                     continue;
