@@ -545,3 +545,59 @@ fn submit_png_refuses_to_replace_an_existing_output() {
     assert!(run.submit_png(&assigned.id, &png(width, height)).is_err());
     assert_eq!(fs::read(&output).unwrap(), original);
 }
+
+#[test]
+fn review_edits_only_successes_and_preserves_other_decisions() {
+    let mut case = small();
+    case.views = vec![view("a"), view("b"), view("c")];
+    let (dir, out) = suite_of(&[&case]);
+    let run = Suite::open(dir.path()).unwrap().prepare(&out).unwrap();
+    let ids: Vec<_> = run.requests().iter().map(|r| r.id.clone()).collect();
+    for id in &ids[..2] {
+        run.submit_png(id, &png(8, 8)).unwrap();
+    }
+    run.submit(RenderResult::failure(
+        &ids[2],
+        Status::Unsupported,
+        "camera",
+    ))
+    .unwrap();
+    run.collect().unwrap();
+    let manifest = fs::read(out.join("manifest.json")).unwrap();
+    let review = |args: &[&str]| {
+        let mut command = vec!["review", out.to_str().unwrap()];
+        command.extend_from_slice(args);
+        cli(&command)
+    };
+    assert_eq!(review(&["--check"]).status.code(), Some(1));
+    assert!(
+        review(&["--id", &ids[0], "--status", "fail", "--note", "missing β"])
+            .status
+            .success()
+    );
+    assert!(
+        review(&["--id", &ids[1], "--status", "pass"])
+            .status
+            .success()
+    );
+    let path = out.join("review.json");
+    let before = fs::read(&path).unwrap();
+    assert_eq!(
+        review(&["--id", &ids[2], "--status", "pass"]).status.code(),
+        Some(1)
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+    assert_eq!(review(&["--check"]).status.code(), Some(1));
+    assert!(
+        review(&["--id", &ids[0], "--status", "pass"])
+            .status
+            .success()
+    );
+    assert!(review(&["--check"]).status.success());
+    assert_eq!(json(&path)["reviews"][0]["notes"], "missing β");
+    assert_eq!(fs::read(out.join("manifest.json")).unwrap(), manifest);
+    let mut broken = json(&path);
+    broken["reviews"].as_array_mut().unwrap().pop();
+    fs::write(&path, broken.to_string()).unwrap();
+    assert_eq!(review(&["--check"]).status.code(), Some(1));
+}
