@@ -184,6 +184,12 @@ fn cli() -> Result<ExitCode> {
             let mut failed = 0usize;
             let mut unsupported = 0usize;
             for result in &report.results {
+                println!(
+                    "  {}: {:?} {}",
+                    result.id,
+                    result.status,
+                    result.message.as_deref().unwrap_or_default()
+                );
                 match result.status {
                     Status::Success => success += 1,
                     Status::Unsupported => unsupported += 1,
@@ -199,7 +205,10 @@ fn cli() -> Result<ExitCode> {
                 unsupported
             );
             println!("  manifest: {}", dir.join("manifest.json").display());
-            println!("  review:   {}", dir.join("review.json").display());
+            println!(
+                "  review:   {} ({success} pending)",
+                dir.join("review.json").display()
+            );
             if unsupported > 0 {
                 println!("{unsupported} unsupported result(s) recorded; not failures");
             }
