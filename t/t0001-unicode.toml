@@ -1,6 +1,7 @@
 id = "t0001-unicode"
 name = "Unicode glyph fidelity with ASCII baseline"
 fixture = "fixtures/unicode.litematic"
+attachments = ["generators/unicode.txt"]
 tags = ["unicode", "glyphs", "text", "exported"]
 
 [render.settings]
@@ -64,5 +65,4 @@ producer = "Litematica"
 producer_version = "0.14.7"
 minecraft = "1.19.4"
 malilib = "0.15.4"
-layout = "generators/unicode.txt"
 sha256 = "dee086f37899f200743763b773662acf8bc761676f10c8a897169901fe13d376"
