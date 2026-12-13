@@ -7,6 +7,8 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use schematic_test::{Run, Status, Suite};
 
+mod review;
+
 /// Prepare file-based rendering runs and collect their results.
 ///
 /// A suite has `t/*.toml` cases, `fixtures/` schematics and optional
@@ -18,6 +20,8 @@ use schematic_test::{Run, Status, Suite};
 ///      and RUN/results.json, then exits. No renderer is built in.
 ///   3. collect RUN
 ///      Writes manifest.json and review.json; exits 1 for error/timeout/crash.
+///   4. review RUN
+///      Lists visual verdicts. Use --id and --status to record one.
 ///
 /// Files
 /// -----
@@ -126,6 +130,9 @@ enum Command {
         #[arg(value_name = "DIR")]
         dir: PathBuf,
     },
+
+    /// List visual verdicts, record one, or check that all images passed.
+    Review(review::Review),
 }
 
 fn main() -> ExitCode {
@@ -141,6 +148,7 @@ fn main() -> ExitCode {
 fn cli() -> Result<ExitCode> {
     let args = Cli::parse();
     match args.command {
+        Command::Review(review) => review.run(),
         Command::Prepare {
             suite,
             output,
