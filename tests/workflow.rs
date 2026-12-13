@@ -11,6 +11,39 @@ use schematic_test::{
     Suite, TestCase, View, Viewport,
 };
 
+#[test]
+fn review_attachments_are_local_to_the_run() {
+    let mut case = small();
+    let (dir, out) = suite_of(&[&case]);
+    Suite::open(dir.path()).unwrap().prepare(&out).unwrap();
+    let layout = "generators/unicode.txt";
+    fs::remove_file(dir.path().join(layout)).unwrap();
+    assert_eq!(
+        fs::read(out.join(layout)).unwrap(),
+        fs::read(root().join(layout)).unwrap()
+    );
+    Run::open(&out).unwrap();
+    fs::remove_file(out.join(layout)).unwrap();
+    assert!(Run::open(&out).is_err());
+
+    case.attachments = vec!["attachments/reference.txt".into()];
+    let mut other = case.clone();
+    other.id = "other".into();
+    let (dir, out) = suite_of(&[&case, &other]);
+    fs::create_dir(dir.path().join("attachments")).unwrap();
+    let reference = &case.attachments[0];
+    fs::write(dir.path().join(reference), "shared reference").unwrap();
+    Suite::open(dir.path()).unwrap().prepare(&out).unwrap();
+    assert_eq!(
+        fs::read_to_string(out.join(reference)).unwrap(),
+        "shared reference"
+    );
+
+    case.attachments = vec!["generators/../fixtures/unicode.litematic".into()];
+    let (dir, _) = suite_of(&[&case]);
+    assert!(Suite::open(dir.path()).is_err());
+}
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
